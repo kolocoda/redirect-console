@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Complete</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(to bottom, #f5f5f5, #e8e8e8);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px 30px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .check-icon {
+            width: 100px;
+            height: 100px;
+            background: #0066FF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .check-icon svg {
+            width: 60px;
+            height: 60px;
+            stroke: white;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            animation: drawCheck 0.5s ease-out 0.3s forwards;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+        }
+
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes drawCheck {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .message {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #0066FF;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .check-icon {
+                width: 80px;
+                height: 80px;
+            }
+
+            .check-icon svg {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="check-icon">
+            <svg viewBox="0 0 52 52">
+                <polyline points="14 27 22 35 38 19" />
+            </svg>
+        </div>
+
+        <h1>Verification Complete</h1>
+        
+        <p class="message">
+            Please hold on while we process the results of your verification. This may take a few moments.
+        </p>
+
+        <div class="loader"></div>
+
+        <div class="footer">
+            Powered by Xend Finance
+        </div>
+    </div>
+
+    <script>
+        // Send completion event to React Native WebView
+        function sendCompletionEvent() {
+            const message = {
+                event: 'FORM_COMPLETED',
+                timestamp: new Date().toISOString(),
+                status: 'success'
+            };
+
+            console.log('Attempting to send completion event:', message);
+            const messageString = JSON.stringify(message);
+
+            // Multiple methods for iOS WKWebView compatibility
+            if (window.ReactNativeWebView) {
+                try {
+                    window.ReactNativeWebView.postMessage(messageString);
+                    console.log('Message sent via ReactNativeWebView');
+                } catch (error) {
+                    console.error('Error sending via ReactNativeWebView:', error);
+                }
+            }
+
+            // Alternative method for iOS
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ReactNativeWebView) {
+                try {
+                    window.webkit.messageHandlers.ReactNativeWebView.postMessage(messageString);
+                    console.log('Message sent via webkit messageHandlers');
+                } catch (error) {
+                    console.error('Error sending via webkit:', error);
+                }
+            }
+
+            // Fallback: try to trigger a custom event
+            // Method 3: Legacy postMessage for older implementations
+            if (typeof window.postMessage === 'function') {
+                window.postMessage(messageString, '*');
+                console.log('Sent via window.postMessage');
+            }
+
+            // For debugging in browser console
+            console.log('Verification completed:', message);
+        }
+
+        // Wait for page to be fully loaded before sending message
+        function waitForPageLoad() {
+            if (document.readyState === 'complete') {
+                // Send completion event after animation completes
+                setTimeout(sendCompletionEvent, 5000);
+            } else {
+                setTimeout(waitForPageLoad, 100);
+            }
+        }
+
+        // Start the process when DOM is ready
+        document.addEventListener('DOMContentLoaded', waitForPageLoad);
+
+        // Also send immediately for testing (uncomment for debugging)
+        // setTimeout(sendCompletionEvent, 1000);
+    </script>
+</body>
+</html>
